@@ -1,0 +1,19 @@
+# Ensure consistent line endings across Windows, macOS, and Linux
+* text=auto
+
+# Keep Unix line endings for shell scripts (Gradle Wrapper)
+gradlew text eol=lf
+*.sh text eol=lf
+
+# Keep Windows line endings for batch scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.jar binary
+*.keystore binary
+*.jks binary

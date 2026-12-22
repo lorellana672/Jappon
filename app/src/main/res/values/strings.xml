@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Jappon</string>
+    <string name="action_read">Leer</string>
+    <string name="action_draw">Dibujar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_next">Siguiente</string>
+    <string name="read_card_kanji">Kanji</string>
+    <string name="read_card_hiragana">Hiragana</string>
+    <string name="placeholder_coming_soon">Próximamente</string>
+</resources>

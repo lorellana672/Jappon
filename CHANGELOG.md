@@ -7,9 +7,19 @@ y este proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Sin publicar]
 
+### Agregado
+- **Lista de prueba de kanjis y capa de datos** para la pantalla **Leer**:
+  - `app/src/main/assets/kanji_list.json` con 10 entradas iniciales (`kanji`, `furigana`, `book`, `lesson`).
+  - `KanjiEntry` y `KanjiRepository` / `AssetsKanjiRepository` (carga en `Dispatchers.IO` con `org.json` y caché en memoria).
+  - `ReadViewModel` conectado a `KanjiRepository` mediante `factory(context)` y avance circular con botón **Siguiente**.
+  - Contador de progreso (`1 / 10`) en la barra superior de `ReadScreen` y estados de carga, lista vacía y error.
+
+### Mejorado
+- **Contraste y accesibilidad**: se ajustó `InkSecondary` de `#6B6257` a `#5F564C` para pasar WCAG AA en simulaciones de daltonismo (`Tritanopes` / `Tritanomaly`) sobre el contador de progreso.
+
 ### Por hacer
 - Implementar la pantalla de **Dibujar**.
-- Reemplazar los placeholders de **Leer** con datos reales de kanji e hiragana.
+- Reemplazar `kanji_list.json` con la lista completa de *Minna no Nihongo* (1.er y 2.º año).
 
 ## [0.1.0] - 2026-12-22
 

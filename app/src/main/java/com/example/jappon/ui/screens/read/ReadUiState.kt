@@ -1,11 +1,15 @@
 package com.example.jappon.ui.screens.read
 
-import androidx.annotation.StringRes
-import com.example.jappon.R
+import com.example.jappon.data.KanjiEntry
 
 data class ReadUiState(
-    @param:StringRes val frontTextRes: Int = R.string.read_card_kanji,
-    @param:StringRes val backTextRes: Int = R.string.read_card_hiragana,
+    val entries: List<KanjiEntry> = emptyList(),
+    val currentIndex: Int = 0,
     val isFlipped: Boolean = false,
-    val hasFlippedOnce: Boolean = false
-)
+    val hasFlippedOnce: Boolean = false,
+    val isLoading: Boolean = true,
+    val loadFailed: Boolean = false
+) {
+    val currentEntry: KanjiEntry?
+        get() = entries.getOrNull(currentIndex)
+}

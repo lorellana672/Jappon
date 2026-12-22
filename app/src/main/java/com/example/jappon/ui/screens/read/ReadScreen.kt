@@ -21,6 +21,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,13 +44,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.jappon.R
+import com.example.jappon.data.KanjiEntry
 import com.example.jappon.ui.theme.JapponTheme
 
 @Composable
 fun ReadRoute(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ReadViewModel = viewModel()
+    viewModel: ReadViewModel = viewModel(factory = ReadViewModel.factory(LocalContext.current))
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -84,6 +87,20 @@ fun ReadScreen(
                         )
                     }
                 },
+                actions = {
+                    if (uiState.entries.isNotEmpty()) {
+                        Text(
+                            text = stringResource(
+                                R.string.read_progress,
+                                uiState.currentIndex + 1,
+                                uiState.entries.size
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(end = 16.dp)
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     titleContentColor = MaterialTheme.colorScheme.onBackground,
@@ -98,39 +115,66 @@ fun ReadScreen(
                 .padding(innerPadding)
                 .padding(horizontal = 32.dp, vertical = 24.dp)
         ) {
-            FlippableReadCard(
-                frontText = stringResource(uiState.frontTextRes),
-                backText = stringResource(uiState.backTextRes),
-                isFlipped = uiState.isFlipped,
-                onClick = onCardClick,
-                modifier = Modifier.align(Alignment.Center)
-            )
+            val currentEntry = uiState.currentEntry
+            when {
+                uiState.isLoading -> {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                }
 
-            AnimatedVisibility(
-                visible = uiState.hasFlippedOnce,
-                enter = fadeIn(animationSpec = tween(250)) +
-                    slideInVertically(animationSpec = tween(250)) { it / 2 },
-                exit = fadeOut(animationSpec = tween(200)) +
-                    slideOutVertically(animationSpec = tween(200)) { it / 2 },
-                modifier = Modifier.align(Alignment.BottomCenter)
-            ) {
-                Button(
-                    onClick = onNextClick,
-                    modifier = Modifier
-                        .widthIn(max = 320.dp)
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
+                uiState.loadFailed -> {
                     Text(
-                        text = stringResource(R.string.action_next),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium
+                        text = stringResource(R.string.read_load_error),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.Center)
                     )
+                }
+
+                currentEntry == null -> {
+                    Text(
+                        text = stringResource(R.string.read_empty_list),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+
+                else -> {
+                    FlippableReadCard(
+                        frontText = currentEntry.kanji,
+                        backText = currentEntry.furigana,
+                        isFlipped = uiState.isFlipped,
+                        onClick = onCardClick,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+
+                    AnimatedVisibility(
+                        visible = uiState.hasFlippedOnce,
+                        enter = fadeIn(animationSpec = tween(250)) +
+                            slideInVertically(animationSpec = tween(250)) { it / 2 },
+                        exit = fadeOut(animationSpec = tween(200)) +
+                            slideOutVertically(animationSpec = tween(200)) { it / 2 },
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                    ) {
+                        Button(
+                            onClick = onNextClick,
+                            modifier = Modifier
+                                .widthIn(max = 320.dp)
+                                .fillMaxWidth()
+                                .height(56.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            Text(
+                                text = stringResource(R.string.action_next),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -191,19 +235,32 @@ private fun FlippableReadCard(
         ) {
             Text(
                 text = if (showBack) backText else frontText,
-                style = MaterialTheme.typography.displaySmall,
+                style = if (showBack) {
+                    MaterialTheme.typography.displaySmall
+                } else {
+                    MaterialTheme.typography.displayMedium
+                },
                 fontWeight = FontWeight.Medium
             )
         }
     }
 }
 
-@Preview(name = "Read Front (Initial)", showSystemUi = true)
+private val previewEntries = listOf(
+    KanjiEntry(id = "1_001", kanji = "日本", furigana = "にほん", book = 1, lesson = 1),
+    KanjiEntry(id = "1_002", kanji = "先生", furigana = "せんせい", book = 1, lesson = 1)
+)
+
+@Preview(name = "Read Front (Kanji)", showSystemUi = true)
 @Composable
 private fun ReadScreenFrontPreview() {
     JapponTheme(darkTheme = false) {
         ReadScreen(
-            uiState = ReadUiState(),
+            uiState = ReadUiState(
+                entries = previewEntries,
+                currentIndex = 0,
+                isLoading = false
+            ),
             onBackClick = {},
             onCardClick = {},
             onNextClick = {}
@@ -211,14 +268,17 @@ private fun ReadScreenFrontPreview() {
     }
 }
 
-@Preview(name = "Read Back (Flipped)", showSystemUi = true)
+@Preview(name = "Read Back (Furigana)", showSystemUi = true)
 @Composable
 private fun ReadScreenFlippedPreview() {
     JapponTheme(darkTheme = false) {
         ReadScreen(
             uiState = ReadUiState(
+                entries = previewEntries,
+                currentIndex = 0,
                 isFlipped = true,
-                hasFlippedOnce = true
+                hasFlippedOnce = true,
+                isLoading = false
             ),
             onBackClick = {},
             onCardClick = {},
@@ -237,8 +297,11 @@ private fun ReadScreenDarkPreview() {
     JapponTheme(darkTheme = true) {
         ReadScreen(
             uiState = ReadUiState(
+                entries = previewEntries,
+                currentIndex = 0,
                 isFlipped = true,
-                hasFlippedOnce = true
+                hasFlippedOnce = true,
+                isLoading = false
             ),
             onBackClick = {},
             onCardClick = {},

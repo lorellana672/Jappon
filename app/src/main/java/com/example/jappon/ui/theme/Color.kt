@@ -8,7 +8,7 @@ val CreamSurface = Color(0xFFFFFCF7)
 val CreamSurfaceVariant = Color(0xFFECE4D5)
 val CreamOutline = Color(0xFFDCD2C0)
 val InkPrimary = Color(0xFF2B2620)
-val InkSecondary = Color(0xFF6B6257)
+val InkSecondary = Color(0xFF5F564C)
 val TerracottaPrimary = Color(0xFFA8462C)
 val SageSecondary = Color(0xFF5D7A68)
 

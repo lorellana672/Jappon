@@ -31,7 +31,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -39,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,11 +52,16 @@ import com.example.jappon.ui.theme.JapponTheme
 
 @Composable
 fun ReadRoute(
+    sessionId: Int,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReadViewModel = viewModel(factory = ReadViewModel.factory(LocalContext.current))
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(sessionId) {
+        viewModel.startNewSessionIfNeeded(sessionId)
+    }
 
     ReadScreen(
         uiState = uiState,
@@ -140,13 +148,15 @@ fun ReadScreen(
                 }
 
                 else -> {
-                    FlippableReadCard(
-                        frontText = currentEntry.kanji,
-                        backText = currentEntry.furigana,
-                        isFlipped = uiState.isFlipped,
-                        onClick = onCardClick,
-                        modifier = Modifier.align(Alignment.Center)
-                    )
+                    key(currentEntry) {
+                        FlippableReadCard(
+                            frontText = currentEntry.kanji,
+                            backText = currentEntry.furigana,
+                            isFlipped = uiState.isFlipped,
+                            onClick = onCardClick,
+                            modifier = Modifier.align(Alignment.Center)
+                        )
+                    }
 
                     AnimatedVisibility(
                         visible = uiState.hasFlippedOnce,
@@ -226,6 +236,7 @@ private fun FlippableReadCard(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(horizontal = 24.dp)
                 .graphicsLayer {
                     if (showBack) {
                         rotationY = 180f
@@ -236,19 +247,20 @@ private fun FlippableReadCard(
             Text(
                 text = if (showBack) backText else frontText,
                 style = if (showBack) {
-                    MaterialTheme.typography.displaySmall
+                    MaterialTheme.typography.headlineLarge
                 } else {
                     MaterialTheme.typography.displayMedium
                 },
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center
             )
         }
     }
 }
 
 private val previewEntries = listOf(
-    KanjiEntry(id = "1_001", kanji = "日本", furigana = "にほん", book = 1, lesson = 1),
-    KanjiEntry(id = "1_002", kanji = "先生", furigana = "せんせい", book = 1, lesson = 1)
+    KanjiEntry(kanji = "毎年", furigana = "まいとし/まいねん"),
+    KanjiEntry(kanji = "外国人", furigana = "がいこくじん")
 )
 
 @Preview(name = "Read Front (Kanji)", showSystemUi = true)

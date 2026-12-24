@@ -13,13 +13,24 @@ y este proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   - `KanjiEntry` y `KanjiRepository` / `AssetsKanjiRepository` (carga en `Dispatchers.IO` con `org.json` y caché en memoria).
   - `ReadViewModel` conectado a `KanjiRepository` mediante `factory(context)` y avance circular con botón **Siguiente**.
   - Contador de progreso (`1 / 10`) en la barra superior de `ReadScreen` y estados de carga, lista vacía y error.
+- **Lista real de 193 kanjis en formato TSV** (`app/src/main/assets/kanji_list.tsv`, ~3,7 KB raw / ~1,5 KB comprimido) en reemplazo del JSON placeholder.
+- **Orden aleatorio por sesión en Leer**:
+  - `ReadViewModel` mezcla la lista (`entries.shuffled()`) al iniciar y al completar cada vuelta sin repetir inmediatamente la última card vista.
+  - `readSessionId` en `MainUiState` / `MainViewModel` para iniciar un nuevo mazo aleatorio al volver a entrar a **Leer** desde **Home**, conservando la card actual ante rotaciones de pantalla.
 
 ### Mejorado
+- **Rendimiento y tamaño**: `AssetsKanjiRepository` ahora lee y parsea en streaming con `useLines` + `indexOf('\t')` (sin `JSONArray`/`JSONObject` ni regex), y `KanjiEntry` se simplificó a `kanji` y `furigana`.
+- **Calidad de datos**: se eliminaron 5 duplicados exactos (`学生`, `今週`, `今年`, `来週`, `来年`) y se corrigieron 10 errores de tipeo/kanji en la copia dentro de la app (`ちゅうごく`, `昼休み`/`ひるやすみ`, `がっこう`, `来月`/`らいげつ`, `じどうしゃ`, `おおきい`, `ふるい`, `上手`, `下手`, `歩いて`).
+- **UX de la card en Leer**:
+  - `FlippableReadCard` se envuelve en `key(currentEntry)` para mostrar siempre el frente (`kanji`) de la nueva card sin filtrar el furigana durante la animación de vuelta.
+  - Padding horizontal de `24.dp`, `TextAlign.Center` y estilo `headlineLarge` en el reverso para lecturas largas como `まいとし/まいねん`.
 - **Contraste y accesibilidad**: se ajustó `InkSecondary` de `#6B6257` a `#5F564C` para pasar WCAG AA en simulaciones de daltonismo (`Tritanopes` / `Tritanomaly`) sobre el contador de progreso.
+
+### Eliminado
+- `app/src/main/assets/kanji_list.json` (reemplazado por `kanji_list.tsv`).
 
 ### Por hacer
 - Implementar la pantalla de **Dibujar**.
-- Reemplazar `kanji_list.json` con la lista completa de *Minna no Nihongo* (1.er y 2.º año).
 
 ## [0.1.0] - 2026-12-22
 

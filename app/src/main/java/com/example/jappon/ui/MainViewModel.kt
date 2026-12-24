@@ -22,7 +22,16 @@ class MainViewModel(
 
     fun navigateTo(screen: AppScreen) {
         savedStateHandle[KEY_CURRENT_SCREEN] = screen.name
-        _uiState.update { it.copy(currentScreen = screen) }
+        _uiState.update { state ->
+            state.copy(
+                currentScreen = screen,
+                readSessionId = if (screen == AppScreen.Read && state.currentScreen != AppScreen.Read) {
+                    state.readSessionId + 1
+                } else {
+                    state.readSessionId
+                }
+            )
+        }
     }
 
     fun navigateBack() {

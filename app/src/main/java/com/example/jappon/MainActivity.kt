@@ -63,7 +63,10 @@ private fun JapponApp(
             }
 
             AppScreen.Read -> {
-                ReadRoute(onBackClick = mainViewModel::navigateBack)
+                ReadRoute(
+                    sessionId = uiState.readSessionId,
+                    onBackClick = mainViewModel::navigateBack
+                )
             }
 
             AppScreen.Draw -> {

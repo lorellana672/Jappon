@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.jappon.data.AssetsKanjiRepository
+import com.example.jappon.data.KanjiEntry
 import com.example.jappon.data.KanjiRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +20,8 @@ class ReadViewModel(
     private val _uiState = MutableStateFlow(ReadUiState())
     val uiState: StateFlow<ReadUiState> = _uiState.asStateFlow()
 
+    private var lastSessionId: Int = -1
+
     init {
         loadEntries()
     }
@@ -29,7 +32,7 @@ class ReadViewModel(
                 .onSuccess { entries ->
                     _uiState.update {
                         it.copy(
-                            entries = entries,
+                            entries = entries.shuffled(),
                             currentIndex = 0,
                             isFlipped = false,
                             hasFlippedOnce = false,
@@ -49,6 +52,21 @@ class ReadViewModel(
         }
     }
 
+    fun startNewSessionIfNeeded(sessionId: Int) {
+        if (sessionId == lastSessionId) return
+        lastSessionId = sessionId
+
+        _uiState.update { state ->
+            if (state.entries.isEmpty()) return@update state
+            state.copy(
+                entries = state.entries.shuffledAvoidingFirst(state.currentEntry),
+                currentIndex = 0,
+                isFlipped = false,
+                hasFlippedOnce = false
+            )
+        }
+    }
+
     fun onCardClick() {
         _uiState.update { state ->
             if (state.currentEntry == null) return@update state
@@ -62,12 +80,31 @@ class ReadViewModel(
     fun onNextClick() {
         _uiState.update { state ->
             if (state.entries.isEmpty()) return@update state
-            val nextIndex = (state.currentIndex + 1) % state.entries.size
-            state.copy(
-                currentIndex = nextIndex,
-                isFlipped = false,
-                hasFlippedOnce = false
-            )
+            val nextIndex = state.currentIndex + 1
+            if (nextIndex < state.entries.size) {
+                state.copy(
+                    currentIndex = nextIndex,
+                    isFlipped = false,
+                    hasFlippedOnce = false
+                )
+            } else {
+                state.copy(
+                    entries = state.entries.shuffledAvoidingFirst(state.currentEntry),
+                    currentIndex = 0,
+                    isFlipped = false,
+                    hasFlippedOnce = false
+                )
+            }
+        }
+    }
+
+    private fun List<KanjiEntry>.shuffledAvoidingFirst(previous: KanjiEntry?): List<KanjiEntry> {
+        if (size <= 1) return this
+        val shuffled = shuffled()
+        return if (previous != null && shuffled.first() == previous) {
+            shuffled.drop(1) + shuffled.first()
+        } else {
+            shuffled
         }
     }
 

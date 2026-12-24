@@ -3,7 +3,6 @@ package com.example.jappon.data
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
 
 interface KanjiRepository {
     suspend fun getKanjiEntries(): List<KanjiEntry>
@@ -23,33 +22,23 @@ class AssetsKanjiRepository(
         cachedEntries?.let { return it }
 
         return withContext(Dispatchers.IO) {
-            val jsonText = appContext.assets.open(assetFileName)
-                .bufferedReader()
-                .use { it.readText() }
+            val parsedEntries = appContext.assets.open(assetFileName)
+                .bufferedReader(Charsets.UTF_8)
+                .useLines { lines ->
+                    buildList {
+                        for (line in lines) {
+                            if (line.isBlank()) continue
+                            val separatorIndex = line.indexOf(SEPARATOR)
+                            if (separatorIndex <= 0) continue
 
-            val jsonArray = JSONArray(jsonText)
-            val parsedEntries = buildList(jsonArray.length()) {
-                for (index in 0 until jsonArray.length()) {
-                    val item = jsonArray.getJSONObject(index)
-                    add(
-                        KanjiEntry(
-                            id = item.getString("id"),
-                            kanji = item.getString("kanji"),
-                            furigana = item.getString("furigana"),
-                            book = if (item.has("book") && !item.isNull("book")) {
-                                item.getInt("book")
-                            } else {
-                                null
-                            },
-                            lesson = if (item.has("lesson") && !item.isNull("lesson")) {
-                                item.getInt("lesson")
-                            } else {
-                                null
+                            val kanji = line.substring(0, separatorIndex).trim()
+                            val furigana = line.substring(separatorIndex + 1).trim()
+                            if (kanji.isNotEmpty() && furigana.isNotEmpty()) {
+                                add(KanjiEntry(kanji = kanji, furigana = furigana))
                             }
-                        )
-                    )
+                        }
+                    }
                 }
-            }
 
             cachedEntries = parsedEntries
             parsedEntries
@@ -57,6 +46,7 @@ class AssetsKanjiRepository(
     }
 
     private companion object {
-        const val DEFAULT_ASSET_FILE = "kanji_list.json"
+        const val DEFAULT_ASSET_FILE = "kanji_list.tsv"
+        const val SEPARATOR = '\t'
     }
 }

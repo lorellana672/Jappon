@@ -17,6 +17,17 @@ y este proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 - **Orden aleatorio por sesión en Leer**:
   - `ReadViewModel` mezcla la lista (`entries.shuffled()`) al iniciar y al completar cada vuelta sin repetir inmediatamente la última card vista.
   - `readSessionId` en `MainUiState` / `MainViewModel` para iniciar un nuevo mazo aleatorio al volver a entrar a **Leer** desde **Home**, conservando la card actual ante rotaciones de pantalla.
+- **Pantalla de Dibujar (`Draw`)** en `ui/screens/draw/`:
+  - `DrawScreen`, `DrawRoute`, `DrawUiState` y `DrawViewModel` reutilizando `KanjiRepository` (`kanji_list.tsv`) con orden aleatorio por sesión (`drawSessionId`).
+  - Furigana mostrado por encima y fuera de la card central, con contador de progreso en la barra superior.
+  - Lienzo de dibujo libre con el dedo dentro de la card (`DrawingCanvasCard`) con trazos suavizados (`quadraticTo`) y puntas redondeadas.
+  - Botón **Pista** (secundario) que muestra/oculta el kanji como guía tenue dentro de la card con fuente autoajustable (`TextAutoSize.StepBased`) para aprovechar el máximo espacio legible (1 kanji hasta 5 caracteres).
+  - Botón **Borrar** (`EraseHoldButton`) junto a **Pista**: tap corto deshace el último trazo continuo; mantener presionado 3 segundos muestra progreso, vibra y borra todo el dibujo.
+  - Botón **Siguiente** (`8.dp` debajo de **Pista** y **Borrar**) que avanza al siguiente kanji al azar y limpia los trazos.
+  - Previews para estado vacío, con pista y trazo, 1 kanji, 5 caracteres y modo oscuro.
+- **Ícono oficial de la app**:
+  - Ícono adaptativo (`mipmap-anydpi-v26/`) con fondo crema `#FFF7F3E8`, frente transparente (`drawable-nodpi/ic_launcher_foreground.png`) y capa monocromática para Android 13+ (`drawable-nodpi/ic_launcher_monochrome.png`).
+  - Íconos legacy (`ic_launcher.png` e `ic_launcher_round.png`) con bordes anti-aliasing en `mdpi`, `hdpi`, `xhdpi`, `xxhdpi` y `xxxhdpi`.
 
 ### Mejorado
 - **Rendimiento y tamaño**: `AssetsKanjiRepository` ahora lee y parsea en streaming con `useLines` + `indexOf('\t')` (sin `JSONArray`/`JSONObject` ni regex), y `KanjiEntry` se simplificó a `kanji` y `furigana`.
@@ -28,9 +39,8 @@ y este proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 
 ### Eliminado
 - `app/src/main/assets/kanji_list.json` (reemplazado por `kanji_list.tsv`).
-
-### Por hacer
-- Implementar la pantalla de **Dibujar**.
+- `PlaceholderScreen.kt` y `placeholder_coming_soon` (reemplazados por la implementación real de **Dibujar**).
+- Íconos de plantilla por defecto (`drawable/ic_launcher_*.xml` y `mipmap-*/ic_launcher*.webp`).
 
 ## [0.1.0] - 2026-12-22
 

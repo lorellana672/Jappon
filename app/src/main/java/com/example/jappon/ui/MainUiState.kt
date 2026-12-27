@@ -8,5 +8,6 @@ enum class AppScreen {
 
 data class MainUiState(
     val currentScreen: AppScreen = AppScreen.Home,
-    val readSessionId: Int = 0
+    val readSessionId: Int = 0,
+    val drawSessionId: Int = 0
 )

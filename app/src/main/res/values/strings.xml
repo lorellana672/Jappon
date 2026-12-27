@@ -3,9 +3,10 @@
     <string name="action_read">Leer</string>
     <string name="action_draw">Dibujar</string>
     <string name="action_back">Volver</string>
+    <string name="action_hint">Pista</string>
+    <string name="action_erase">Borrar</string>
     <string name="action_next">Siguiente</string>
     <string name="read_progress">%1$d / %2$d</string>
     <string name="read_empty_list">No hay kanjis disponibles</string>
     <string name="read_load_error">No se pudo cargar la lista de kanjis</string>
-    <string name="placeholder_coming_soon">Próximamente</string>
 </resources>

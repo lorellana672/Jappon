@@ -29,6 +29,11 @@ class MainViewModel(
                     state.readSessionId + 1
                 } else {
                     state.readSessionId
+                },
+                drawSessionId = if (screen == AppScreen.Draw && state.currentScreen != AppScreen.Draw) {
+                    state.drawSessionId + 1
+                } else {
+                    state.drawSessionId
                 }
             )
         }

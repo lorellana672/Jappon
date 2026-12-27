@@ -19,7 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.jappon.ui.AppScreen
 import com.example.jappon.ui.MainViewModel
-import com.example.jappon.ui.screens.DrawScreen
+import com.example.jappon.ui.screens.draw.DrawRoute
 import com.example.jappon.ui.screens.home.HomeRoute
 import com.example.jappon.ui.screens.read.ReadRoute
 import com.example.jappon.ui.theme.JapponTheme
@@ -70,7 +70,10 @@ private fun JapponApp(
             }
 
             AppScreen.Draw -> {
-                DrawScreen(onBackClick = mainViewModel::navigateBack)
+                DrawRoute(
+                    sessionId = uiState.drawSessionId,
+                    onBackClick = mainViewModel::navigateBack
+                )
             }
         }
     }

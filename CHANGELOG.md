@@ -35,6 +35,11 @@ y este proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
 - **UX de la card en Leer**:
   - `FlippableReadCard` se envuelve en `key(currentEntry)` para mostrar siempre el frente (`kanji`) de la nueva card sin filtrar el furigana durante la animación de vuelta.
   - Padding horizontal de `24.dp`, `TextAlign.Center` y estilo `headlineLarge` en el reverso para lecturas largas como `まいとし/まいねん`.
+  - El botón **Siguiente** ahora está siempre visible: antes del primer tap en la card se muestra transparente con borde y texto en `onSurfaceVariant`, y tras girar la card anima suavemente al estado relleno en `primary`.
+- **Flujo `Revelar` → `Siguiente` en Dibujar**:
+  - El botón principal inicia como **Revelar**; al tocarlo muestra el kanji en opacidad completa debajo de la card (en un espacio fijo de `64.dp` sin mover el lienzo) para compararlo con el dibujo y cambia a **Siguiente**.
+  - Al tocar **Siguiente** avanza a otra card aleatoria limpiando trazos, pista y estado de revelado.
+  - Se agregó `action_reveal` (`Revelar`) en `strings.xml` y el preview `DrawScreenRevealedPreview`.
 - **Contraste y accesibilidad**: se ajustó `InkSecondary` de `#6B6257` a `#5F564C` para pasar WCAG AA en simulaciones de daltonismo (`Tritanopes` / `Tritanomaly`) sobre el contador de progreso.
 
 ### Eliminado

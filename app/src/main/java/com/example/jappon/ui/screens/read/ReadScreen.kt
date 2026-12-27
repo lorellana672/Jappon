@@ -1,14 +1,10 @@
 package com.example.jappon.ui.screens.read
 
 import android.content.res.Configuration
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -158,32 +155,54 @@ fun ReadScreen(
                         )
                     }
 
-                    AnimatedVisibility(
-                        visible = uiState.hasFlippedOnce,
-                        enter = fadeIn(animationSpec = tween(250)) +
-                            slideInVertically(animationSpec = tween(250)) { it / 2 },
-                        exit = fadeOut(animationSpec = tween(200)) +
-                            slideOutVertically(animationSpec = tween(200)) { it / 2 },
-                        modifier = Modifier.align(Alignment.BottomCenter)
-                    ) {
-                        Button(
-                            onClick = onNextClick,
-                            modifier = Modifier
-                                .widthIn(max = 320.dp)
-                                .fillMaxWidth()
-                                .height(56.dp),
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_next),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium
-                            )
+                    val isFilled = uiState.hasFlippedOnce
+                    val containerColor by animateColorAsState(
+                        targetValue = if (isFilled) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            Color.Transparent
+                        },
+                        animationSpec = tween(durationMillis = 250),
+                        label = "next_button_container_color"
+                    )
+                    val contentColor by animateColorAsState(
+                        targetValue = if (isFilled) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        animationSpec = tween(durationMillis = 250),
+                        label = "next_button_content_color"
+                    )
+
+                    Button(
+                        onClick = onNextClick,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .widthIn(max = 320.dp)
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = containerColor,
+                            contentColor = contentColor
+                        ),
+                        border = if (isFilled) {
+                            null
+                        } else {
+                            BorderStroke(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant)
+                        },
+                        elevation = if (isFilled) {
+                            ButtonDefaults.buttonElevation()
+                        } else {
+                            null
                         }
+                    ) {
+                        Text(
+                            text = stringResource(R.string.action_next),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Medium
+                        )
                     }
                 }
             }

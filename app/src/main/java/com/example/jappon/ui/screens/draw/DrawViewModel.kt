@@ -36,6 +36,7 @@ class DrawViewModel(
                             entries = entries.shuffled(),
                             currentIndex = 0,
                             isHintVisible = false,
+                            isRevealed = false,
                             strokes = emptyList(),
                             isLoading = false,
                             loadFailed = false
@@ -63,6 +64,7 @@ class DrawViewModel(
                 entries = state.entries.shuffledAvoidingFirst(state.currentEntry),
                 currentIndex = 0,
                 isHintVisible = false,
+                isRevealed = false,
                 strokes = emptyList()
             )
         }
@@ -96,14 +98,19 @@ class DrawViewModel(
         }
     }
 
-    fun onNextClick() {
+    fun onPrimaryActionClick() {
         _uiState.update { state ->
             if (state.entries.isEmpty()) return@update state
+            if (!state.isRevealed) {
+                return@update state.copy(isRevealed = true)
+            }
+
             val nextIndex = state.currentIndex + 1
             if (nextIndex < state.entries.size) {
                 state.copy(
                     currentIndex = nextIndex,
                     isHintVisible = false,
+                    isRevealed = false,
                     strokes = emptyList()
                 )
             } else {
@@ -111,6 +118,7 @@ class DrawViewModel(
                     entries = state.entries.shuffledAvoidingFirst(state.currentEntry),
                     currentIndex = 0,
                     isHintVisible = false,
+                    isRevealed = false,
                     strokes = emptyList()
                 )
             }

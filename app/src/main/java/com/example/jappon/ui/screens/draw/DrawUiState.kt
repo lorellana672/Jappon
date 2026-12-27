@@ -7,6 +7,7 @@ data class DrawUiState(
     val entries: List<KanjiEntry> = emptyList(),
     val currentIndex: Int = 0,
     val isHintVisible: Boolean = false,
+    val isRevealed: Boolean = false,
     val strokes: List<List<Offset>> = emptyList(),
     val isLoading: Boolean = true,
     val loadFailed: Boolean = false

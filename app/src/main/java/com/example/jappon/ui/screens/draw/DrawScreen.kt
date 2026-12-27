@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -102,7 +104,7 @@ fun DrawRoute(
         onStrokeFinished = viewModel::onStrokeFinished,
         onUndoLastStroke = viewModel::onUndoLastStroke,
         onClearAllStrokes = viewModel::onClearAllStrokes,
-        onNextClick = viewModel::onNextClick,
+        onPrimaryActionClick = viewModel::onPrimaryActionClick,
         modifier = modifier
     )
 }
@@ -116,7 +118,7 @@ fun DrawScreen(
     onStrokeFinished: (List<Offset>) -> Unit,
     onUndoLastStroke: () -> Unit,
     onClearAllStrokes: () -> Unit,
-    onNextClick: () -> Unit,
+    onPrimaryActionClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -216,6 +218,27 @@ fun DrawScreen(
                                     strokes = uiState.strokes,
                                     onStrokeFinished = onStrokeFinished
                                 )
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(64.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    androidx.compose.animation.AnimatedVisibility(
+                                        visible = uiState.isRevealed,
+                                        enter = fadeIn(animationSpec = tween(220)),
+                                        exit = fadeOut(animationSpec = tween(150))
+                                    ) {
+                                        Text(
+                                            text = currentEntry.kanji,
+                                            style = MaterialTheme.typography.displaySmall,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onBackground,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
                             }
                         }
 
@@ -259,7 +282,7 @@ fun DrawScreen(
                             }
 
                             Button(
-                                onClick = onNextClick,
+                                onClick = onPrimaryActionClick,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(56.dp),
@@ -270,7 +293,13 @@ fun DrawScreen(
                                 )
                             ) {
                                 Text(
-                                    text = stringResource(R.string.action_next),
+                                    text = stringResource(
+                                        if (uiState.isRevealed) {
+                                            R.string.action_next
+                                        } else {
+                                            R.string.action_reveal
+                                        }
+                                    ),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Medium
                                 )
@@ -541,7 +570,37 @@ private fun DrawScreenEmptyPreview() {
             onStrokeFinished = {},
             onUndoLastStroke = {},
             onClearAllStrokes = {},
-            onNextClick = {}
+            onPrimaryActionClick = {}
+        )
+    }
+}
+
+@Preview(name = "Draw Revealed (Compare)", showSystemUi = true)
+@Composable
+private fun DrawScreenRevealedPreview() {
+    JapponTheme(darkTheme = false) {
+        DrawScreen(
+            uiState = DrawUiState(
+                entries = previewEntries,
+                currentIndex = 0,
+                isRevealed = true,
+                strokes = listOf(
+                    listOf(
+                        Offset(200f, 180f),
+                        Offset(200f, 520f),
+                        Offset(430f, 520f),
+                        Offset(430f, 180f),
+                        Offset(200f, 180f)
+                    )
+                ),
+                isLoading = false
+            ),
+            onBackClick = {},
+            onHintClick = {},
+            onStrokeFinished = {},
+            onUndoLastStroke = {},
+            onClearAllStrokes = {},
+            onPrimaryActionClick = {}
         )
     }
 }
@@ -571,7 +630,7 @@ private fun DrawScreenHintPreview() {
             onStrokeFinished = {},
             onUndoLastStroke = {},
             onClearAllStrokes = {},
-            onNextClick = {}
+            onPrimaryActionClick = {}
         )
     }
 }
@@ -592,7 +651,7 @@ private fun DrawScreenSingleKanjiHintPreview() {
             onStrokeFinished = {},
             onUndoLastStroke = {},
             onClearAllStrokes = {},
-            onNextClick = {}
+            onPrimaryActionClick = {}
         )
     }
 }
@@ -613,7 +672,7 @@ private fun DrawScreenLongHintPreview() {
             onStrokeFinished = {},
             onUndoLastStroke = {},
             onClearAllStrokes = {},
-            onNextClick = {}
+            onPrimaryActionClick = {}
         )
     }
 }
@@ -637,7 +696,7 @@ private fun DrawScreenDarkPreview() {
             onStrokeFinished = {},
             onUndoLastStroke = {},
             onClearAllStrokes = {},
-            onNextClick = {}
+            onPrimaryActionClick = {}
         )
     }
 }

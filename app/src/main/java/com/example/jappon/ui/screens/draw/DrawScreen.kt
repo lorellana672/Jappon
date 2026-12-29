@@ -43,6 +43,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -225,18 +226,20 @@ fun DrawScreen(
                                         .height(64.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    androidx.compose.animation.AnimatedVisibility(
-                                        visible = uiState.isRevealed,
-                                        enter = fadeIn(animationSpec = tween(220)),
-                                        exit = fadeOut(animationSpec = tween(150))
-                                    ) {
-                                        Text(
-                                            text = currentEntry.kanji,
-                                            style = MaterialTheme.typography.displaySmall,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MaterialTheme.colorScheme.onBackground,
-                                            textAlign = TextAlign.Center
-                                        )
+                                    key(uiState.currentIndex, currentEntry) {
+                                        androidx.compose.animation.AnimatedVisibility(
+                                            visible = uiState.isRevealed,
+                                            enter = fadeIn(animationSpec = tween(220)),
+                                            exit = fadeOut(animationSpec = tween(150))
+                                        ) {
+                                            Text(
+                                                text = currentEntry.kanji,
+                                                style = MaterialTheme.typography.displaySmall,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onBackground,
+                                                textAlign = TextAlign.Center
+                                            )
+                                        }
                                     }
                                 }
                             }

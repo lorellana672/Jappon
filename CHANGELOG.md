@@ -42,6 +42,9 @@ y este proyecto adhiere a [Versionado Semántico](https://semver.org/lang/es/).
   - Se agregó `action_reveal` (`Revelar`) en `strings.xml` y el preview `DrawScreenRevealedPreview`.
 - **Contraste y accesibilidad**: se ajustó `InkSecondary` de `#6B6257` a `#5F564C` para pasar WCAG AA en simulaciones de daltonismo (`Tritanopes` / `Tritanomaly`) sobre el contador de progreso.
 
+### Corregido
+- **Flash del kanji al avanzar de card en Dibujar**: se envolvió el `AnimatedVisibility` del kanji revelado en `key(uiState.currentIndex, currentEntry)` dentro de `DrawScreen` para evitar que el texto de la siguiente card se muestre brevemente durante la animación de salida (`fadeOut`) antes de pulsar **Revelar**.
+
 ### Eliminado
 - `app/src/main/assets/kanji_list.json` (reemplazado por `kanji_list.tsv`).
 - `PlaceholderScreen.kt` y `placeholder_coming_soon` (reemplazados por la implementación real de **Dibujar**).
